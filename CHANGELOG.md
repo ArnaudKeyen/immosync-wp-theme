@@ -13,6 +13,8 @@ le [versionnage sémantique](https://semver.org/lang/fr/) :
 
 ## [Non publié]
 
+## [0.6.0] — 2026-12-01
+
 ### Ajouté
 
 - **Gabarits d'articles** (rubrique Actualité) : `single.php` (hero avec catégorie et date,
@@ -265,7 +267,8 @@ système de contenu ACF et données structurées.
   `wpis-gallery`).
 - Point d'extension polices via le filtre `wpis_fonts_url`.
 
-[Non publié]: https://github.com/ArnaudKeyen/immosync-wp-theme/compare/v0.5.0...HEAD
+[Non publié]: https://github.com/ArnaudKeyen/immosync-wp-theme/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/ArnaudKeyen/immosync-wp-theme/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/ArnaudKeyen/immosync-wp-theme/compare/v0.4.0...v0.5.0
 [0.2.0]: https://github.com/ArnaudKeyen/immosync-wp-theme/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ArnaudKeyen/immosync-wp-theme/releases/tag/v0.1.0
