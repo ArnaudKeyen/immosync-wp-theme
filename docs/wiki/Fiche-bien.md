@@ -55,6 +55,7 @@ Registre canonique (ordre par défaut) :
 |---|---|---|
 | `overview`  | Présentation & caractéristiques | `template-parts/estate/details.php` |
 | `amenities` | Équipements & commodités | `template-parts/estate/amenities.php` |
+| `estimate_cta` | Encart « Estimation gratuite » (bouton vers la page Estimation) | `template-parts/estate/estimate-cta.php` |
 | `areas`     | Surfaces & pièces | `template-parts/estate/areas.php` |
 | `energy`    | Énergie & PEB | `template-parts/estate/energy.php` |
 | `finance`   | Conditions financières | `template-parts/estate/finance.php` |
@@ -96,12 +97,15 @@ add_filter( 'wpis_render_estate_section', function ( $render, $key ) {
 |---|---|
 | `hero-split.php` | En-tête grande photo + vignettes médias superposées. |
 | `hero-stacked.php` | En-tête titre/prix en colonne + galerie (défaut). |
+| `share.php` | Partage WhatsApp / Facebook / copie du lien (module `share`, voir [[Modules]]). |
+| `visit-cta.php` | Bouton « Demander une visite » de l'en-tête (ancre `#wpis-contact`). |
+| `estimate-cta.php` | Encart « Estimation gratuite » (textes : page Fiches de biens). |
 | `hero-links.php` | Accès secondaires (vidéo, visite virtuelle, modèle 3D, rendez-vous). |
 | `gallery.php` | Mosaïque photos (1 grande + 4 vignettes si ≥ 5) avec overlay « +N ». |
 | `gallery-modal.php` | Lightbox plein écran (clavier + gestes tactiles). |
 | `details.php` | Description longue, caractéristiques clés, infos techniques. |
 | `amenities.php` | Liste équipements / commodités (generic + custom fusionnés). |
-| `areas.php` | Détail de toutes les surfaces. |
+| `areas.php` | Détail de toutes les surfaces (`total` = habitable, `ground` = terrain, `living` = séjour). |
 | `energy.php` | PEB/EPC : badge officiel ou échelle CSS de repli, classe + valeur, chauffage. |
 | `finance.php` | Prix, disponibilité, charges, rentes, cadastre, précompte, parkings. |
 | `local-lifestyle.php` | Proximités (transports, écoles, commerces… avec distances). |
@@ -131,4 +135,9 @@ jamais via `get_post_meta()` brut — voir **[[Architecture]]**. Principaux :
 `wpis_get_price()`, `wpis_is_price_hidden()`, `wpis_get_location()`, `wpis_get_estate_features()`,
 `wpis_get_area_breakdown()`, `wpis_get_amenities()`, `wpis_get_proximities()`, `wpis_get_gallery()`,
 `wpis_get_links()`, `wpis_get_energy()`, `wpis_get_agent()`, `wpis_get_agency()`,
-`wpis_get_finance_details()`, `wpis_is_sold()`.
+`wpis_get_finance_details()`, `wpis_get_status_level()`, `wpis_is_sold()`.
+
+Le **niveau de disponibilité** se lit via `wpis_get_status_level()`, qui renvoie `available`,
+`pending` (Option, Sous compromis, Offre en cours…) ou `sold` à partir de `wpis_status_label`.
+`wpis_is_sold()` n'est qu'un raccourci pour le palier `sold`. Les deux listes de termes sont
+filtrables : `wpis_pending_statuses` et `wpis_sold_statuses`.

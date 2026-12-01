@@ -9,20 +9,24 @@
 @source "../../../../*/**/*.php";
 
 /* ---------------------------------------------------------------------------
- * Design tokens — valeurs premium neutres par défaut.
- * Le thème enfant surcharge ces variables via :root dans sa
- * propre feuille de style, sans nécessiter de rebuild Tailwind.
+ * Design tokens — nommés par FONCTION, jamais par couleur (le parent est
+ * agnostique : chaque agence re-skinne via le thème enfant). Valeurs par
+ * défaut = palette premium neutre. Le thème enfant surcharge ces variables
+ * via :root dans sa propre feuille, sans rebuild Tailwind.
+ *
+ * Note dual-usage : `text-strong` sert aussi d'aplat sombre (bg-text-strong)
+ * et `surface` sert aussi de texte réversé sur fond sombre (text-surface).
  * ------------------------------------------------------------------------- */
 @theme {
-	--color-ink: #16140f;        /* Noir chaud (titres, header). */
-	--color-charcoal: #2a2722;   /* Texte courant. */
-	--color-stone: #6f665b;      /* Texte secondaire. */
-	--color-mist: #9a9388;       /* Texte tertiaire / méta. */
-	--color-line: #e6dfd3;       /* Bordures fines. */
-	--color-sand: #f1ebe0;       /* Fond alterné. */
-	--color-cream: #fbf9f4;      /* Fond principal. */
-	--color-brand: #a07d4f;      /* Accent laiton/or. */
-	--color-brand-dark: #7f6238; /* Accent foncé (hover). */
+	--color-text-strong: #16140f;   /* Titres, header, aplats sombres, boutons pleins. */
+	--color-text: #2a2722;          /* Texte courant / body. */
+	--color-text-secondary: #6f665b;/* Texte secondaire. */
+	--color-text-muted: #9a9388;    /* Tertiaire / méta / placeholders. */
+	--color-border: #e6dfd3;        /* Bordures fines. */
+	--color-surface-alt: #f1ebe0;   /* Fond alterné. */
+	--color-surface: #fbf9f4;       /* Fond principal (et texte sur fond sombre). */
+	--color-brand: #a07d4f;         /* Accent de marque. */
+	--color-brand-strong: #7f6238;  /* État survol / actif de la marque. */
 
 	--font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
 	--font-body: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -37,8 +41,20 @@
  * Base
  * ------------------------------------------------------------------------- */
 @layer base {
+	/* Défilement doux pour les ancres internes (boutons Visite 360° / Vidéo du
+	 * bandeau de hero vers la section médias de la fiche). */
+	html {
+		scroll-behavior: smooth;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+	}
+
 	body {
-		@apply flex min-h-screen flex-col bg-cream text-charcoal font-body antialiased;
+		@apply flex min-h-screen flex-col bg-surface text-text font-body antialiased;
 		font-feature-settings: "kern", "liga";
 	}
 
@@ -47,7 +63,7 @@
 	}
 
 	h1, h2, h3, h4 {
-		@apply font-display text-ink;
+		@apply font-display text-text-strong;
 		font-weight: 500;
 		letter-spacing: -0.01em;
 	}
@@ -84,33 +100,43 @@
 	}
 
 	.wpis-title {
-		@apply font-display text-4xl md:text-5xl leading-[1.05] text-ink;
+		@apply font-display text-4xl md:text-5xl leading-[1.05] text-text-strong;
 	}
 
 	/* Boutons */
 	.wpis-btn {
-		@apply inline-flex items-center justify-center gap-2 rounded-[var(--radius-card)] bg-ink px-7 py-3.5 font-body text-sm font-medium uppercase tracking-[0.12em] text-cream transition-all duration-300 hover:bg-brand-dark;
+		@apply inline-flex items-center justify-center gap-2 rounded-[var(--radius-card)] bg-text-strong px-7 py-3.5 font-body text-sm font-medium uppercase tracking-[0.12em] text-surface transition-all duration-300 hover:bg-brand-strong;
 	}
 
 	.wpis-btn-outline {
-		@apply inline-flex items-center justify-center gap-2 rounded-[var(--radius-card)] border border-ink/25 px-7 py-3.5 font-body text-sm font-medium uppercase tracking-[0.12em] text-ink transition-all duration-300 hover:border-ink hover:bg-ink hover:text-cream;
+		@apply inline-flex items-center justify-center gap-2 rounded-[var(--radius-card)] border border-text-strong/25 px-7 py-3.5 font-body text-sm font-medium uppercase tracking-[0.12em] text-text-strong transition-all duration-300 hover:border-text-strong hover:bg-text-strong hover:text-surface;
+	}
+
+	/* Bouton clair, pour les aplats sombres (encarts, bandeaux). */
+	.wpis-btn-light {
+		@apply inline-flex items-center justify-center gap-2 rounded-[var(--radius-card)] bg-surface px-7 py-3.5 font-body text-sm font-medium uppercase tracking-[0.12em] text-text-strong transition-all duration-300 hover:bg-brand hover:text-surface;
 	}
 
 	.wpis-btn-ghost {
-		@apply inline-flex items-center gap-2 font-body text-sm font-medium uppercase tracking-[0.12em] text-ink transition-colors hover:text-brand;
+		@apply inline-flex items-center gap-2 font-body text-sm font-medium uppercase tracking-[0.12em] text-text-strong transition-colors hover:text-brand;
 	}
 
 	/* Badges / puces de statut */
 	.wpis-badge {
-		@apply inline-flex items-center rounded-[var(--radius-pill)] bg-cream/90 px-3 py-1 font-body text-[11px] font-semibold uppercase tracking-[0.14em] text-ink backdrop-blur;
+		@apply inline-flex items-center rounded-[var(--radius-pill)] bg-surface/90 px-3 py-1 font-body text-[11px] font-semibold uppercase tracking-[0.14em] text-text-strong backdrop-blur;
 	}
 
 	.wpis-badge-brand {
-		@apply bg-brand text-cream;
+		@apply bg-brand text-surface;
+	}
+
+	/* Transaction engagée mais pas actée (Option, Sous compromis, Offre en cours). */
+	.wpis-badge-pending {
+		@apply bg-surface text-text-strong ring-1 ring-inset ring-text-strong/15;
 	}
 
 	.wpis-badge-sold {
-		@apply bg-ink text-cream;
+		@apply bg-text-strong text-surface;
 	}
 
 	/* Carte de bien */
@@ -119,42 +145,332 @@
 	}
 
 	.wpis-card-media {
-		@apply relative aspect-[4/3] overflow-hidden bg-sand;
+		@apply relative aspect-[4/3] overflow-hidden bg-surface-alt;
 	}
 
 	.wpis-card-img {
 		@apply h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.05];
 	}
 
+	/* Indicateurs médias de la carte (visite 360° / vidéo), coin haut droit.
+	 * Non interactifs : la carte est déjà un lien, on ne peut pas y imbriquer de
+	 * bouton. Révélés au survol de la carte (.wpis-card porte déjà « group »). */
+	.wpis-media-flags {
+		@apply pointer-events-none absolute right-4 top-4 z-10 flex gap-2;
+		@apply opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100;
+	}
+
+	.wpis-media-flag {
+		@apply inline-flex h-9 w-9 items-center justify-center rounded-full bg-surface/90 text-text-strong shadow-lg backdrop-blur;
+	}
+
 	/* Champs de formulaire / recherche */
 	.wpis-field {
-		@apply w-full rounded-[var(--radius-card)] border border-line bg-white px-4 py-3 font-body text-sm text-charcoal placeholder:text-mist focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand;
+		@apply w-full rounded-[var(--radius-card)] border border-border bg-white px-4 py-3 font-body text-sm text-text placeholder:text-text-muted focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand;
 	}
 
 	.wpis-field-label {
-		@apply mb-1.5 block font-body text-[11px] font-medium uppercase tracking-[0.16em] text-stone;
+		@apply mb-1.5 block font-body text-[11px] font-medium uppercase tracking-[0.16em] text-text-secondary;
 	}
 
 	/* Liste de caractéristiques (fiche bien) */
 	.wpis-spec {
-		@apply flex items-baseline justify-between gap-4 border-b border-line py-3;
+		@apply flex items-baseline justify-between gap-4 border-b border-border py-3;
 	}
 
 	.wpis-spec-label {
-		@apply font-body text-sm text-stone;
+		@apply font-body text-sm text-text-secondary;
 	}
 
 	.wpis-spec-value {
-		@apply font-body text-sm font-medium text-ink;
+		@apply font-body text-sm font-medium text-text-strong;
 	}
 
-	/* Contenu éditorial */
+	/* Contenu éditorial.
+	   Le preflight Tailwind remet à plat titres et listes : sans ces règles, une
+	   page rédigée dans l'éditeur (mentions légales, article, page libre) sort en
+	   bloc de texte indifférencié. */
 	.wpis-prose {
-		@apply font-body text-base leading-relaxed text-charcoal;
+		@apply font-body text-base leading-relaxed text-text;
 	}
 
 	.wpis-prose p {
 		@apply mb-5;
+	}
+
+	.wpis-prose h2 {
+		@apply mt-12 mb-4 font-display text-2xl leading-tight text-text-strong first:mt-0 md:text-3xl;
+	}
+
+	.wpis-prose h3 {
+		@apply mt-9 mb-3 font-display text-xl leading-snug text-text-strong first:mt-0;
+	}
+
+	.wpis-prose h4 {
+		@apply mt-7 mb-2 font-body text-base font-semibold text-text-strong first:mt-0;
+	}
+
+	.wpis-prose ul,
+	.wpis-prose ol {
+		@apply mb-5 space-y-2 pl-5;
+	}
+
+	.wpis-prose ul {
+		@apply list-disc marker:text-brand;
+	}
+
+	.wpis-prose ol {
+		@apply list-decimal marker:text-text-secondary;
+	}
+
+	.wpis-prose li {
+		@apply pl-1;
+	}
+
+	.wpis-prose strong {
+		@apply font-semibold text-text-strong;
+	}
+
+	.wpis-prose a {
+		@apply text-text-strong underline decoration-brand underline-offset-4 transition-colors hover:text-brand;
+	}
+
+	.wpis-prose blockquote {
+		@apply my-8 border-l-2 border-brand pl-5 text-text-secondary italic;
+	}
+
+	.wpis-prose hr {
+		@apply my-10 border-border;
+	}
+
+	.wpis-prose table {
+		@apply mb-6 w-full border-collapse text-sm;
+	}
+
+	.wpis-prose th {
+		@apply border-b border-border py-2 pr-4 text-left font-body font-medium text-text-strong;
+	}
+
+	.wpis-prose td {
+		@apply border-b border-border py-2 pr-4 align-top;
+	}
+
+	/* -- Articles (template-parts/post/card.php, single.php) --------------- */
+	.wpis-post-meta {
+		@apply flex flex-wrap items-center gap-2 font-body text-[11px] font-medium uppercase tracking-[0.16em] text-text-secondary;
+	}
+
+	/* L'encart estimation clôt l'article : pas de filet de section. */
+	.wpis-post .wpis-section:has(.wpis-estimate-cta),
+	.post .wpis-section:has(.wpis-estimate-cta) {
+		@apply border-b-0 pb-0;
+	}
+
+	/* -- Coordonnées de l'agence (template-parts/global/agency-info.php) ---- */
+	.wpis-agency-info-title {
+		@apply mb-2 flex items-center gap-2 font-body text-[11px] font-medium uppercase tracking-[0.16em] text-text-secondary;
+	}
+
+	.wpis-agency-info-title svg {
+		@apply text-brand-strong;
+	}
+
+	/* -- Partage d'un bien (template-parts/estate/share.php, module share) -- */
+	.wpis-share {
+		@apply relative flex flex-wrap items-center gap-2;
+	}
+
+	.wpis-share-label {
+		@apply mr-1 font-body text-[11px] font-medium uppercase tracking-[0.16em] text-text-secondary;
+	}
+
+	.wpis-share-btn {
+		@apply inline-flex h-10 w-10 items-center justify-center rounded-full border border-text-strong/20 text-text-strong transition-colors duration-200 hover:border-text-strong hover:bg-text-strong hover:text-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+	}
+
+	.wpis-share-btn[hidden] {
+		display: none;
+	}
+
+	/* Retour « Lien copié » : bulle sous le bloc, le temps de l'annonce. */
+	.wpis-share-status {
+		@apply pointer-events-none absolute right-0 top-full mt-2 whitespace-nowrap rounded-[var(--radius-card)] bg-text-strong px-3 py-1.5 font-body text-xs text-surface opacity-0 transition-opacity duration-200;
+	}
+
+	.wpis-share.is-announcing .wpis-share-status {
+		@apply opacity-100;
+	}
+
+	/* Variante sur image / fond sombre (en-tête plein cadre). */
+	.wpis-share--inverse .wpis-share-label {
+		@apply text-surface/85;
+	}
+
+	.wpis-share--inverse .wpis-share-btn {
+		@apply border-surface/40 text-surface hover:border-surface hover:bg-surface hover:text-text-strong;
+	}
+
+	.wpis-share--inverse .wpis-share-status {
+		@apply left-0 right-auto bg-surface text-text-strong;
+	}
+
+	/* -- Formulaire de recherche (template-parts/global/search-bar.php) -----
+	 * Onglets « Opération » (radios masqués) au-dessus d'une rangée de champs
+	 * séparés par des filets. Tout passe par les tokens : un thème enfant
+	 * re-skinne sans toucher au markup. */
+	.wpis-searchform {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		border-radius: var(--radius-card);
+	}
+
+	.wpis-searchform-tabs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+		padding: 0.75rem 0.75rem 0;
+	}
+
+	.wpis-searchform-tab {
+		margin: 0;
+		cursor: pointer;
+	}
+
+	/* Le radio est masqué mais reste focusable. */
+	.wpis-searchform-tab input {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	/* L'onglet visible = le <span>. */
+	.wpis-searchform-tab span {
+		display: inline-block;
+		padding: 0.6rem 1.4rem;
+		border-radius: 10px 10px 0 0;
+		background-color: var(--color-surface-alt);
+		color: var(--color-text-secondary);
+		font-family: var(--font-body);
+		font-size: 0.78rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		line-height: 1;
+		transition: background-color 0.2s ease, color 0.2s ease;
+	}
+
+	.wpis-searchform-tab input:not(:checked) + span:hover {
+		background-color: color-mix(in srgb, var(--color-text-strong) 8%, var(--color-surface-alt));
+		color: var(--color-text-strong);
+	}
+
+	.wpis-searchform-tab input:checked + span {
+		background-color: var(--color-text-strong);
+		color: var(--color-surface);
+	}
+
+	.wpis-searchform-tab input:focus-visible + span {
+		outline: 2px solid var(--color-brand);
+		outline-offset: 2px;
+	}
+
+	/* Onglet / option indisponible (facettes : aucun bien pour ce choix). */
+	.wpis-searchform-tab.is-disabled {
+		cursor: not-allowed;
+	}
+
+	.wpis-searchform-tab input:disabled + span {
+		opacity: 0.4;
+		pointer-events: none;
+	}
+
+	.wpis-searchform-control option:disabled {
+		color: var(--color-text-muted);
+	}
+
+	/* Recherche en cours (rechargement ou requête AJAX). */
+	.wpis-searchform.is-loading,
+	.wpis-results.is-loading {
+		opacity: 0.6;
+		pointer-events: none;
+		transition: opacity 0.15s ease;
+	}
+
+	.wpis-searchform-fields {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 1px;
+		overflow: hidden;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-card);
+		background-color: var(--color-border);
+	}
+
+	@media (min-width: 640px) {
+		.wpis-searchform-fields {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.wpis-searchform-fields {
+			/* type / ville / chambres / budget / bouton */
+			grid-template-columns: 1fr 1fr 0.8fr 0.8fr auto;
+		}
+	}
+
+	.wpis-searchform-field {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		padding: 1rem 1.25rem;
+		background-color: var(--color-surface);
+	}
+
+	.wpis-searchform-control {
+		width: 100%;
+		border: 0;
+		background-color: transparent;
+		font-family: var(--font-body);
+		font-size: 0.875rem;
+		color: var(--color-text-strong);
+	}
+
+	.wpis-searchform-control:focus {
+		outline: none;
+	}
+
+	.wpis-searchform-control::placeholder {
+		color: var(--color-text-muted);
+	}
+
+	.wpis-searchform-submit {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		padding: 1rem 1.75rem;
+		border: 0;
+		background-color: var(--color-text-strong);
+		color: var(--color-surface);
+		font-family: var(--font-body);
+		font-size: 0.8rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
+		cursor: pointer;
+		transition: background-color 0.2s ease, color 0.2s ease;
+	}
+
+	.wpis-searchform-submit:hover {
+		background-color: var(--color-brand-strong);
 	}
 
 }
@@ -175,15 +491,15 @@
 
 .wpis-form {
 	/* Skin (surchargé par le thème enfant via les tokens --color-*). */
-	--wpis-form-text: var(--color-charcoal);
-	--wpis-form-muted: var(--color-stone);
+	--wpis-form-text: var(--color-text);
+	--wpis-form-muted: var(--color-text-secondary);
 	--wpis-form-field-bg: #ffffff;
-	--wpis-form-field-border: var(--color-line);
-	--wpis-form-field-border-hover: var(--color-mist);
+	--wpis-form-field-border: var(--color-border);
+	--wpis-form-field-border-hover: var(--color-text-muted);
 	--wpis-form-accent: var(--color-brand);
-	--wpis-form-button-bg: var(--color-ink);
-	--wpis-form-button-bg-hover: var(--color-brand-dark);
-	--wpis-form-button-text: var(--color-cream);
+	--wpis-form-button-bg: var(--color-text-strong);
+	--wpis-form-button-bg-hover: var(--color-brand-strong);
+	--wpis-form-button-text: var(--color-surface);
 	--wpis-form-radius: var(--radius-card);
 
 	--wpis-form-gap: 18px;
@@ -261,7 +577,7 @@
 
 .wpis-form .form-input::placeholder,
 .wpis-form textarea::placeholder {
-	color: var(--color-mist);
+	color: var(--color-text-muted);
 }
 
 .wpis-form .form-input:not([type="checkbox"]):not([type="submit"]):hover,
@@ -399,10 +715,10 @@
 	font-weight: 500;
 	line-height: 1.2;
 	letter-spacing: -0.01em;
-	color: var(--color-ink);
+	color: var(--color-text-strong);
 	margin: 0;
 	padding-bottom: 10px;
-	border-bottom: 1px solid var(--color-line);
+	border-bottom: 1px solid var(--color-border);
 }
 
 .wpis-form .wpis-form-section-title:not(:first-child) {
@@ -459,19 +775,69 @@
 	}
 }
 
+/* -------------------------------------------------------------------------
+ * Estimation — le formulaire vit dans une colonne droite plus étroite que le
+ * seuil global de 560px (≈552px sur un portable 1440px). On abaisse le seuil à
+ * 440px UNIQUEMENT pour ce contexte (modificateur .wpis-form-shell--estimation)
+ * afin de réactiver la grille dès ~1200px, sans toucher la sidebar fiche bien.
+ * ----------------------------------------------------------------------- */
+@container (min-width: 440px) {
+	.wpis-form-shell--estimation .wpis-form {
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+	}
+
+	.wpis-form-shell--estimation .wpis-form > * {
+		grid-column: 1 / -1;
+	}
+
+	.wpis-form-shell--estimation .form-group__gender,
+	.wpis-form-shell--estimation .form-group__firstname,
+	.wpis-form-shell--estimation .form-group__lastname {
+		grid-column: span 4;
+	}
+
+	.wpis-form-shell--estimation .form-group__email,
+	.wpis-form-shell--estimation .form-group__phone {
+		grid-column: span 6;
+	}
+
+	.wpis-form-shell--estimation .form-group__addressStreet {
+		grid-column: span 6;
+	}
+
+	.wpis-form-shell--estimation .form-group__addressNumber,
+	.wpis-form-shell--estimation .form-group__addressBox {
+		grid-column: span 3;
+	}
+
+	.wpis-form-shell--estimation .form-group__addressZip {
+		grid-column: span 4;
+	}
+
+	.wpis-form-shell--estimation .form-group__addressCity {
+		grid-column: span 8;
+	}
+
+	.wpis-form-shell--estimation .wpis-form button,
+	.wpis-form-shell--estimation .wpis-form input[type="submit"] {
+		width: auto;
+		max-width: 320px;
+	}
+}
+
 /* =========================================================================
  * GALERIE FICHE BIEN — habillage de la modal Swiper sur fond sombre.
  * Variables Swiper surchargées pour des contrôles couleur crème.
  * ===================================================================== */
 .wpis-gallery-modal {
-	--swiper-theme-color: var(--color-cream);
-	--swiper-navigation-color: var(--color-cream);
-	--swiper-pagination-color: var(--color-cream);
+	--swiper-theme-color: var(--color-surface);
+	--swiper-navigation-color: var(--color-surface);
+	--swiper-pagination-color: var(--color-surface);
 	--swiper-navigation-size: 30px;
 }
 
 .wpis-gallery-modal .swiper-pagination {
-	color: var(--color-cream);
+	color: var(--color-surface);
 	font-family: var(--font-body);
 	font-size: 0.9rem;
 	letter-spacing: 0.05em;
@@ -503,5 +869,33 @@
 	height: 100%;
 	border: 0;
 	border-radius: var(--radius-card);
+}
+
+/* Même embed, mais posé dans le flux de la fiche (section « Visite 360° & vidéo »)
+ * plutôt que dans la lightbox : il doit remplir sa colonne, pas la fenêtre. */
+.wpis-media-embed .wpis-embed-frame {
+	width: 100%;
+	max-height: none;
+}
+
+.wpis-media-embed .wpis-embed-frame iframe {
+	border-radius: 0; /* Le conteneur porte déjà l'arrondi + overflow-hidden. */
+}
+
+/* =========================================================================
+ * INDICATEURS MÉDIAS DES CARTES — comportement tactile / mouvement réduit.
+ * Hors @layer pour primer sur les utilitaires group-hover de la couche
+ * composants : sans survol possible, les pastilles doivent rester visibles.
+ * ===================================================================== */
+@media (hover: none) {
+	.wpis-media-flags {
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wpis-media-flags {
+		transition: none;
+	}
 }
 

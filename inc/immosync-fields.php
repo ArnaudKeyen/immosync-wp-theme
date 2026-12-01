@@ -140,23 +140,90 @@ function wpis_get_status( $post_id = null ) {
 }
 
 /**
- * Le bien est-il vendu / loué (indisponible) ?
+ * Niveau de disponibilité déduit du libellé de statut.
+ *
+ * Trois paliers, du plus contraint au plus ouvert :
+ *   - 'sold'      : transaction terminée (Vendu, Loué…) ;
+ *   - 'pending'   : transaction engagée mais pas actée (Option, Sous compromis,
+ *                   Offre en cours…) — le bien reste visible et valorisé ;
+ *   - 'available' : statut renseigné et disponible (Nouveau, À vendre, Actif…).
+ *
+ * Les listes sont testées dans l'ordre pending → sold : « vendu sous conditions »
+ * doit rester un compromis, pas une vente, alors qu'il contient « vendu ».
+ *
+ * La comparaison se fait sur des mots entiers, après passage en minuscules et
+ * suppression des accents : sans cela « À louer » (disponible) matcherait le
+ * terme « loué » et basculerait à tort en vendu/loué.
+ *
+ * @param int|null $post_id ID du bien.
+ * @return string 'sold', 'pending', 'available', ou '' si aucun statut.
+ */
+function wpis_get_status_level( $post_id = null ) {
+	$status = wpis_normalize_status( wpis_get_status( $post_id ) );
+	if ( '' === $status ) {
+		return '';
+	}
+
+	$pending_statuses = apply_filters(
+		'wpis_pending_statuses',
+		array( 'option', 'sous option', 'option location', 'sous compromis', 'compromis', 'offre en cours', 'réservé', 'réservée', 'under offer', 'vendu sous conditions' )
+	);
+	if ( wpis_status_matches( $status, $pending_statuses ) ) {
+		return 'pending';
+	}
+
+	$sold_statuses = apply_filters(
+		'wpis_sold_statuses',
+		array( 'vendu', 'vendue', 'loué', 'louée', 'sold', 'rented' )
+	);
+	if ( wpis_status_matches( $status, $sold_statuses ) ) {
+		return 'sold';
+	}
+
+	return 'available';
+}
+
+/**
+ * Normalise un libellé de statut pour comparaison (minuscules, sans accents).
+ *
+ * @param string $status Libellé brut.
+ * @return string
+ */
+function wpis_normalize_status( $status ) {
+	return trim( remove_accents( mb_strtolower( (string) $status ) ) );
+}
+
+/**
+ * Le statut normalisé contient-il l'un des termes, en mots entiers ?
+ *
+ * @param string   $status  Statut déjà normalisé.
+ * @param string[] $needles Termes recherchés (normalisés à la volée).
+ * @return bool
+ */
+function wpis_status_matches( $status, $needles ) {
+	foreach ( (array) $needles as $needle ) {
+		$needle = wpis_normalize_status( $needle );
+		if ( '' === $needle ) {
+			continue;
+		}
+		if ( preg_match( '/\b' . preg_quote( $needle, '/' ) . '\b/', $status ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Le bien est-il vendu / loué (transaction actée) ?
+ *
+ * Les statuts intermédiaires (Option, Sous compromis…) renvoient false : voir
+ * wpis_get_status_level() pour les distinguer d'un bien pleinement disponible.
  *
  * @param int|null $post_id ID du bien.
  * @return bool
  */
 function wpis_is_sold( $post_id = null ) {
-	$status = mb_strtolower( wpis_get_status( $post_id ) );
-	$sold_statuses = apply_filters(
-		'wpis_sold_statuses',
-		array( 'vendu', 'vendue', 'loué', 'loue', 'louée', 'sold', 'rented', 'sous compromis', 'sous option', 'vendu sous conditions' )
-	);
-	foreach ( $sold_statuses as $needle ) {
-		if ( '' !== $status && false !== mb_strpos( $status, $needle ) ) {
-			return true;
-		}
-	}
-	return false;
+	return 'sold' === wpis_get_status_level( $post_id );
 }
 
 /**
@@ -225,8 +292,10 @@ function wpis_get_estate_features( $post_id = null, $compact = false ) {
 	$defs = array(
 		array( 'wpis_configuration_bedrooms', __( 'Chambres', 'hello-immosync' ), 'bed', 'number' ),
 		array( 'wpis_configuration_bathrooms', __( 'Salles de bain', 'hello-immosync' ), 'bath', 'number' ),
-		array( 'wpis_areas_living', __( 'Surface habitable', 'hello-immosync' ), 'area', 'area' ),
-		array( 'wpis_areas_total', __( 'Surface totale', 'hello-immosync' ), 'area', 'area' ),
+		// Surface habitable = areas.total. areas.living est la surface du séjour
+		// (living-room) dans Whise, pas la surface habitable : elle reste dans le
+		// détail des surfaces (wpis_get_area_breakdown), libellée « Séjour ».
+		array( 'wpis_areas_total', __( 'Surface habitable', 'hello-immosync' ), 'area', 'area' ),
 		array( 'wpis_areas_ground', __( 'Terrain', 'hello-immosync' ), 'land', 'area' ),
 		array( 'wpis_configuration_garages', __( 'Garages', 'hello-immosync' ), 'car', 'number' ),
 		array( 'wpis_configuration_terraces', __( 'Terrasses', 'hello-immosync' ), 'compass', 'number' ),
@@ -235,7 +304,7 @@ function wpis_get_estate_features( $post_id = null, $compact = false ) {
 	if ( $compact ) {
 		$defs = array(
 			array( 'wpis_configuration_bedrooms', __( 'Chambres', 'hello-immosync' ), 'bed', 'number' ),
-			array( 'wpis_areas_living', __( 'Surface', 'hello-immosync' ), 'area', 'area' ),
+			array( 'wpis_areas_total', __( 'Surface', 'hello-immosync' ), 'area', 'area' ),
 			array( 'wpis_areas_ground', __( 'Terrain', 'hello-immosync' ), 'land', 'area' ),
 		);
 	}
@@ -287,14 +356,135 @@ function wpis_get_gallery( $post_id = null ) {
 	return array_values( array_unique( array_filter( $ids ) ) );
 }
 
+/* -------------------------------------------------------------------------
+ * Médias immersifs (visite 360° / vidéo) — résolution tolérante au nommage
+ * ---------------------------------------------------------------------- */
+
 /**
- * Le bien a-t-il une visite virtuelle ?
+ * Clés meta candidates pour chaque type de média, par ordre de priorité.
+ *
+ * Les logiciels immo ne rangent pas la visite virtuelle au même endroit : Whise
+ * la renvoie dans le champ « 3D model link » (`links.model` → wpis_links_model),
+ * les autres dans `links.virtualVisit`. On interroge donc plusieurs clés et on
+ * garde la première qui porte une URL exploitable.
+ *
+ * Les variantes courtes (wpis_visit360, wpis_model3d) sont là pour absorber un
+ * éventuel changement de nommage côté plugin sans retoucher le thème.
+ *
+ * @return array<string,string[]> Type de média => clés meta, par priorité.
+ */
+function wpis_get_estate_media_meta_keys() {
+	$keys = array(
+		'tour'  => array(
+			'wpis_links_virtualVisit',
+			'wpis_links_model',
+			'wpis_links_visit360',
+			'wpis_links_model3d',
+			'wpis_visit360',
+			'wpis_model3d',
+		),
+		'video' => array(
+			'wpis_links_video',
+			'wpis_video',
+		),
+	);
+
+	/**
+	 * Permet d'ajouter / réordonner les clés meta scrutées pour les médias.
+	 *
+	 * @param array<string,string[]> $keys Clés par type de média.
+	 */
+	return apply_filters( 'wpis_estate_media_meta_keys', $keys );
+}
+
+/**
+ * Normalise une URL issue d'un flux agence.
+ *
+ * Les flux sont sales : on croise des « - », « n/a », du texte libre, ou des
+ * URLs sans protocole. Renvoie '' si rien d'exploitable.
+ *
+ * @param mixed $value Valeur brute de la meta.
+ * @return string URL utilisable, ou '' .
+ */
+function wpis_normalize_media_url( $value ) {
+	if ( ! is_string( $value ) ) {
+		return '';
+	}
+
+	$value = trim( $value );
+	if ( '' === $value ) {
+		return '';
+	}
+
+	// URL sans protocole (« www.matterport.com/… ») : on suppose HTTPS.
+	if ( 0 === stripos( $value, 'www.' ) ) {
+		$value = 'https://' . $value;
+	}
+
+	if ( ! filter_var( $value, FILTER_VALIDATE_URL ) ) {
+		return '';
+	}
+
+	// On n'embarque que du web : pas de mailto:, javascript:, ftp:…
+	$scheme = wp_parse_url( $value, PHP_URL_SCHEME );
+	if ( ! in_array( strtolower( (string) $scheme ), array( 'http', 'https' ), true ) ) {
+		return '';
+	}
+
+	return esc_url_raw( $value );
+}
+
+/**
+ * Médias immersifs du bien, normalisés.
+ *
+ * Point d'entrée unique pour la visite 360° et la vidéo : la fiche, le hero et
+ * les cartes passent tous par ici, donc un seul endroit à faire évoluer quand un
+ * nouveau logiciel immo arrive.
+ *
+ * @param int|null $post_id ID du bien.
+ * @return array<string,array{url:string,meta_key:string}> Types présents uniquement.
+ */
+function wpis_get_estate_media( $post_id = null ) {
+	$post_id = $post_id ? (int) $post_id : get_the_ID();
+	$media   = array();
+
+	foreach ( wpis_get_estate_media_meta_keys() as $type => $meta_keys ) {
+		foreach ( (array) $meta_keys as $meta_key ) {
+			$url = wpis_normalize_media_url( wpis_get_field( $meta_key, $post_id, '' ) );
+			if ( '' === $url ) {
+				continue;
+			}
+			$media[ $type ] = array(
+				'url'      => $url,
+				'meta_key' => $meta_key, // Conservée pour le débogage des flux.
+			);
+			break;
+		}
+	}
+
+	// Même URL rangée dans deux champs par l'agence : on ne l'affiche qu'une fois.
+	if ( isset( $media['tour'], $media['video'] ) && $media['tour']['url'] === $media['video']['url'] ) {
+		unset( $media['video'] );
+	}
+
+	/**
+	 * Médias immersifs résolus pour un bien.
+	 *
+	 * @param array<string,array{url:string,meta_key:string}> $media   Médias.
+	 * @param int                                             $post_id ID du bien.
+	 */
+	return apply_filters( 'wpis_estate_media', $media, $post_id );
+}
+
+/**
+ * Le bien a-t-il une visite virtuelle (360° / 3D) ?
  *
  * @param int|null $post_id ID du bien.
  * @return bool
  */
 function wpis_has_virtual_visit( $post_id = null ) {
-	return '' !== wpis_get_field( 'wpis_links_virtualVisit', $post_id, '' );
+	$media = wpis_get_estate_media( $post_id );
+	return ! empty( $media['tour']['url'] );
 }
 
 /**
@@ -304,7 +494,8 @@ function wpis_has_virtual_visit( $post_id = null ) {
  * @return bool
  */
 function wpis_has_video( $post_id = null ) {
-	return '' !== wpis_get_field( 'wpis_links_video', $post_id, '' );
+	$media = wpis_get_estate_media( $post_id );
+	return ! empty( $media['video']['url'] );
 }
 
 /**
@@ -414,9 +605,9 @@ function wpis_get_area_breakdown( $post_id = null ) {
 	$post_id = $post_id ? (int) $post_id : get_the_ID();
 
 	$defs = array(
-		'wpis_areas_total'         => __( 'Surface totale', 'hello-immosync' ),
-		'wpis_areas_living'        => __( 'Surface habitable', 'hello-immosync' ),
-		'wpis_areas_ground'        => __( 'Terrain', 'hello-immosync' ),
+		'wpis_areas_total'         => __( 'Surface habitable', 'hello-immosync' ),
+		'wpis_areas_ground'        => __( 'Terrain (superficie totale)', 'hello-immosync' ),
+		'wpis_areas_living'        => __( 'Séjour', 'hello-immosync' ),
 		'wpis_areas_garden'        => __( 'Jardin', 'hello-immosync' ),
 		'wpis_areas_terrace'       => __( 'Terrasse', 'hello-immosync' ),
 		'wpis_areas_kitchen'       => __( 'Cuisine', 'hello-immosync' ),

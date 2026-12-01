@@ -29,6 +29,13 @@ La page « Accueil » (réglée dans *Réglages → Lecture*) porte deux groupes
 **Hero de page** + **Page d'accueil — sections** (onglets : Find your place, Art de vivre,
 Off-market, L'agence, CTA vendeur). La section « Biens d'exception » est automatique (plugin).
 
+**Ordre des blocs** : menu **Réglages du thème → Page d'accueil** (page d'options
+`wpis-theme-home`) — répéteur triable par glisser-déposer + interrupteur par bloc (hero, biens en
+vedette, localités, cadre de vie, off-market, agence, CTA vendeur). Même mécanique que les sections
+de fiche de bien : registre `wpis_get_home_section_registry()` (filtrable) rendu par
+`wpis_render_home_sections()` dans `front-page.php` (`inc/home-sections.php`). Un bloc ajouté par une
+mise à jour apparaît automatiquement en fin de liste, activé.
+
 **Boutons exposés** (pas de retour au code pour les demandes courantes) — ex. *Find your place* :
 mode **Auto** (villes les plus fréquentes) ou **Manuel** (le client choisit dans une liste
 **alimentée par les villes réelles des biens**). Même logique à généraliser sur les sections à
@@ -58,7 +65,9 @@ Détail technique et extension par filtres : voir **[[Fiche-bien]]**.
 
 Menu **Réglages du thème** (icône pinceau) :
 
-- **Réglages généraux** (parent) : téléphone, e-mail, réseaux sociaux, note de footer, image de
+- **Réglages généraux** (parent) : adresse de l'agence, coordonnées GPS (carte), horaires
+  d'ouverture, accès & stationnement (`wpis_get_agency_info()`, rendus par
+  `template-parts/global/agency-info.php` + `global/map.php`), téléphone, e-mail, réseaux sociaux, note de footer, image de
   repli du hero, **toggle Schema.org** et **mentions légales IPI** (Belgique).
 - **Personnalisation** (thème enfant) : accrochée au même menu via
   `acf_add_options_sub_page(['parent_slug' => 'wpis-theme-settings'])`. Le parent ne dépend jamais
