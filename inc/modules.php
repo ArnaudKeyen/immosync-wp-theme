@@ -40,6 +40,10 @@ function wpis_get_module_registry() {
 			'label'       => __( 'Recherche instantanée', 'hello-immosync' ),
 			'description' => __( 'Sur la page des biens, les résultats se mettent à jour sans rechargement à chaque changement de filtre.', 'hello-immosync' ),
 		),
+		'search_alert' => array(
+			'label'       => __( 'Alerte de recherche', 'hello-immosync' ),
+			'description' => __( 'Encart « Sauvegarder ma recherche » dans les résultats et formulaire de critères [wpis-form-search], transmis au logiciel (Whise / Omnicasa) avec e-mails au visiteur et à l’agence.', 'hello-immosync' ),
+		),
 	);
 
 	/**

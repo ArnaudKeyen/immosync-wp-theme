@@ -275,6 +275,27 @@
 		@apply text-brand-strong;
 	}
 
+	/* -- Encart « Sauvegarder ma recherche » (module search_alert) ---------- */
+	.wpis-alert-cta {
+		@apply mb-10 flex flex-col gap-4 rounded-[var(--radius-card)] border border-border bg-surface-alt p-5 sm:flex-row sm:items-center sm:gap-5 sm:p-6;
+	}
+
+	.wpis-alert-cta-icon {
+		@apply inline-flex h-11 w-11 flex-none items-center justify-center rounded-full bg-text-strong text-surface;
+	}
+
+	.wpis-alert-cta-text {
+		@apply flex-1 text-sm leading-relaxed text-text-secondary;
+	}
+
+	.wpis-alert-cta-text strong {
+		@apply block font-display text-lg font-normal text-text-strong;
+	}
+
+	.wpis-alert-cta-btn {
+		@apply flex-none;
+	}
+
 	/* -- Partage d'un bien (template-parts/estate/share.php, module share) -- */
 	.wpis-share {
 		@apply relative flex flex-wrap items-center gap-2;
@@ -725,6 +746,74 @@
 	margin-top: 12px;
 }
 
+/* Pot de miel (anti-spam) : hors écran, jamais affiché. */
+.wpis-form .wpis-hp {
+	position: absolute !important;
+	left: -9999px !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
+/* Alerte de recherche : choix en pastilles (opération, localités). */
+.wpis-form fieldset.form-group {
+	border: 0;
+}
+
+.wpis-form fieldset.form-group > legend {
+	margin-bottom: var(--wpis-form-label-gap);
+	padding: 0;
+}
+
+.wpis-form-choices {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.wpis-form-choice {
+	position: relative;
+	cursor: pointer;
+}
+
+.wpis-form-choice input {
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+}
+
+.wpis-form-choice span {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	padding: 8px 16px;
+	font-size: 0.9rem;
+	color: var(--wpis-form-text);
+	background-color: var(--wpis-form-field-bg);
+	border: 1px solid var(--wpis-form-field-border);
+	border-radius: 999px;
+	transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.wpis-form-choice:hover span {
+	border-color: var(--wpis-form-field-border-hover);
+}
+
+.wpis-form-choice input:checked + span {
+	color: var(--wpis-form-button-text);
+	background-color: var(--wpis-form-button-bg);
+	border-color: var(--wpis-form-button-bg);
+}
+
+.wpis-form-choice input:focus-visible + span {
+	box-shadow: var(--wpis-form-focus-ring);
+}
+
+.wpis-form.is-sending {
+	opacity: 0.7;
+}
+
 /* -------------------------------------------------------------------------
  * Mise en grille multi-colonnes — activée quand le CONTENEUR est assez large.
  * ----------------------------------------------------------------------- */
@@ -747,6 +836,16 @@
 
 	.wpis-form .form-group__email,
 	.wpis-form .form-group__phone {
+		grid-column: span 6;
+	}
+
+	/* Alerte de recherche : critères par paires. */
+	.wpis-form .form-group__category,
+	.wpis-form .form-group__rooms,
+	.wpis-form .form-group__priceMin,
+	.wpis-form .form-group__priceMax,
+	.wpis-form .form-group__areaMin,
+	.wpis-form .form-group__areaMax {
 		grid-column: span 6;
 	}
 
