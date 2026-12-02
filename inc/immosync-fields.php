@@ -291,14 +291,15 @@ function wpis_get_estate_features( $post_id = null, $compact = false ) {
 
 	$defs = array(
 		array( 'wpis_configuration_bedrooms', __( 'Chambres', 'hello-immosync' ), 'bed', 'number' ),
-		array( 'wpis_configuration_bathrooms', __( 'Salles de bain', 'hello-immosync' ), 'bath', 'number' ),
+		array( 'wpis_configuration_bathrooms', wpis_get_bathroom_label(), 'bath', 'bathrooms' ),
 		// Surface habitable = areas.total. areas.living est la surface du séjour
 		// (living-room) dans Whise, pas la surface habitable : elle reste dans le
 		// détail des surfaces (wpis_get_area_breakdown), libellée « Séjour ».
 		array( 'wpis_areas_total', __( 'Surface habitable', 'hello-immosync' ), 'area', 'area' ),
 		array( 'wpis_areas_ground', __( 'Terrain', 'hello-immosync' ), 'land', 'area' ),
 		array( 'wpis_configuration_garages', __( 'Garages', 'hello-immosync' ), 'car', 'number' ),
-		array( 'wpis_configuration_terraces', __( 'Terrasses', 'hello-immosync' ), 'compass', 'number' ),
+		// Booléen dans Whise (oui/non), pas un nombre de terrasses.
+		array( 'wpis_configuration_terraces', __( 'Terrasse', 'hello-immosync' ), 'compass', 'bool' ),
 	);
 
 	if ( $compact ) {
@@ -312,11 +313,26 @@ function wpis_get_estate_features( $post_id = null, $compact = false ) {
 	$features = array();
 	foreach ( $defs as $def ) {
 		list( $key, $label, $icon, $type ) = $def;
-		$raw = wpis_get_field( $key, $post_id, '' );
+		if ( 'bool' === $type ) {
+			if ( ! wpis_is_true( $key, $post_id ) ) {
+				continue;
+			}
+			$raw = __( 'Oui', 'hello-immosync' );
+		} elseif ( 'bathrooms' === $type ) {
+			$raw = wpis_get_bathroom_count( $post_id );
+		} else {
+			$raw = wpis_get_field( $key, $post_id, '' );
+		}
 		if ( '' === $raw || ( is_numeric( $raw ) && (float) $raw <= 0 ) ) {
 			continue;
 		}
-		$value = 'area' === $type ? wpis_format_area( $raw ) : wpis_format_number( $raw );
+		if ( 'area' === $type ) {
+			$value = wpis_format_area( $raw );
+		} elseif ( 'bool' === $type ) {
+			$value = $raw;
+		} else {
+			$value = wpis_format_number( $raw );
+		}
 		if ( '' === $value ) {
 			continue;
 		}
@@ -722,6 +738,60 @@ function wpis_get_proximities( $post_id = null ) {
 		}
 	}
 	return $out;
+}
+
+/**
+ * Mode d'affichage des salles d'eau (Réglages du thème → Fiches de biens).
+ *
+ * Whise n'a pas de champ « salle de bain » distinct : la valeur des salles
+ * de douche est recopiée dans les salles de bain. En mode « showers » (défaut),
+ * on n'utilise que les salles de douche, sans additionner, sous un libellé
+ * commun « Salles de bain / douche ». En mode « separate », les deux champs
+ * sont affichés tels quels.
+ *
+ * @return string 'showers'|'separate'
+ */
+function wpis_get_bathrooms_mode() {
+	$mode = (string) wpis_theme_option( 'estate_bathrooms_mode', 'showers' );
+	$mode = in_array( $mode, array( 'showers', 'separate' ), true ) ? $mode : 'showers';
+
+	/**
+	 * Filtre le mode d'affichage des salles d'eau.
+	 *
+	 * @param string $mode 'showers'|'separate'.
+	 */
+	return (string) apply_filters( 'wpis_bathrooms_mode', $mode );
+}
+
+/**
+ * Nombre de salles d'eau à afficher pour un bien.
+ *
+ * Mode « showers » : salles de douche (la valeur dupliquée n'est pas additionnée),
+ * avec repli sur les salles de bain si les douches sont vides.
+ * Mode « separate » : salles de bain seules (les douches ont leur propre ligne).
+ *
+ * @param int|null $post_id ID du bien.
+ * @return int 0 si inconnu.
+ */
+function wpis_get_bathroom_count( $post_id = null ) {
+	$bath   = (int) wpis_get_field( 'wpis_configuration_bathrooms', $post_id, 0 );
+	$shower = (int) wpis_get_field( 'wpis_configuration_showerrooms', $post_id, 0 );
+
+	if ( 'separate' === wpis_get_bathrooms_mode() ) {
+		return max( 0, $bath );
+	}
+	return max( 0, $shower > 0 ? $shower : $bath );
+}
+
+/**
+ * Libellé des salles d'eau selon le mode d'affichage.
+ *
+ * @return string
+ */
+function wpis_get_bathroom_label() {
+	return 'separate' === wpis_get_bathrooms_mode()
+		? __( 'Salles de bain', 'hello-immosync' )
+		: __( 'Salles de bain / douche', 'hello-immosync' );
 }
 
 /**

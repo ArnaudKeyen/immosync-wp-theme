@@ -137,6 +137,23 @@ jamais via `get_post_meta()` brut — voir **[[Architecture]]**. Principaux :
 `wpis_get_links()`, `wpis_get_energy()`, `wpis_get_agent()`, `wpis_get_agency()`,
 `wpis_get_finance_details()`, `wpis_get_status_level()`, `wpis_is_sold()`.
 
+### Salles d'eau et booléens Whise
+
+Whise n'a pas de champ « salle de bain » distinct : la valeur des **salles de douche** est
+recopiée dans `wpis_configuration_bathrooms`. Le réglage **Fiches de biens → Affichage des
+caractéristiques → Salles de bain et salles de douche** (`estate_bathrooms_mode`) choisit :
+
+- `showers` *(défaut)* : une seule valeur, les salles de douche (repli sur les salles de bain si
+  vide), **jamais additionnées**, libellée « Salles de bain / douche » ;
+- `separate` : salles de bain et salles de douche sur deux lignes.
+
+Helpers : `wpis_get_bathrooms_mode()` (filtre `wpis_bathrooms_mode`), `wpis_get_bathroom_count()`,
+`wpis_get_bathroom_label()`. Ils sont utilisés par la grille de caractéristiques, les infos
+techniques et les cartes.
+
+`wpis_configuration_parking`, `_cave` et `_terraces` sont des **booléens** Whise (oui/non), pas
+des nombres : ils s'affichent « Oui » via `wpis_is_true()`, ou pas du tout.
+
 Le **niveau de disponibilité** se lit via `wpis_get_status_level()`, qui renvoie `available`,
 `pending` (Option, Sous compromis, Offre en cours…) ou `sold` à partir de `wpis_status_label`.
 `wpis_is_sold()` n'est qu'un raccourci pour le palier `sold`. Les deux listes de termes sont

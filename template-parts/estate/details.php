@@ -35,13 +35,16 @@ $wpis_specs = array_filter(
 		__( 'Étage', 'hello-immosync' )                 => wpis_get_field( 'wpis_configuration_floorCurrent', $wpis_pid, '' ),
 		__( 'Nombre d’étages', 'hello-immosync' )       => wpis_get_field( 'wpis_configuration_floorTotal', $wpis_pid, '' ),
 		__( 'Chambres', 'hello-immosync' )              => wpis_get_field( 'wpis_configuration_bedrooms', $wpis_pid, '' ),
-		__( 'Salles de bain', 'hello-immosync' )        => wpis_get_field( 'wpis_configuration_bathrooms', $wpis_pid, '' ),
-		__( 'Salles de douche', 'hello-immosync' )      => wpis_get_field( 'wpis_configuration_showerrooms', $wpis_pid, '' ),
+		wpis_get_bathroom_label()                       => (string) wpis_get_bathroom_count( $wpis_pid ),
+		// En mode « showers », les douches sont déjà comptées ci-dessus (Whise les duplique).
+		__( 'Salles de douche', 'hello-immosync' )      => 'separate' === wpis_get_bathrooms_mode() ? wpis_get_field( 'wpis_configuration_showerrooms', $wpis_pid, '' ) : '',
 		__( 'Toilettes', 'hello-immosync' )             => wpis_get_field( 'wpis_configuration_toilets', $wpis_pid, '' ),
 		__( 'Cuisines', 'hello-immosync' )              => wpis_get_field( 'wpis_configuration_kitchens', $wpis_pid, '' ),
 		__( 'Garages', 'hello-immosync' )               => wpis_get_field( 'wpis_configuration_garages', $wpis_pid, '' ),
-		__( 'Emplacements de parking', 'hello-immosync' ) => wpis_get_field( 'wpis_configuration_parking', $wpis_pid, '' ),
-		__( 'Caves', 'hello-immosync' )                 => wpis_get_field( 'wpis_configuration_cave', $wpis_pid, '' ),
+		// Parking, cave et terrasse sont des booléens Whise (oui/non), pas des nombres.
+		__( 'Parking', 'hello-immosync' )               => wpis_is_true( 'wpis_configuration_parking', $wpis_pid ) ? __( 'Oui', 'hello-immosync' ) : '',
+		__( 'Cave', 'hello-immosync' )                  => wpis_is_true( 'wpis_configuration_cave', $wpis_pid ) ? __( 'Oui', 'hello-immosync' ) : '',
+		__( 'Terrasse', 'hello-immosync' )              => wpis_is_true( 'wpis_configuration_terraces', $wpis_pid ) ? __( 'Oui', 'hello-immosync' ) : '',
 		__( 'Meublé', 'hello-immosync' )                => wpis_is_true( 'wpis_properties_isFurnished', $wpis_pid ) ? __( 'Oui', 'hello-immosync' ) : '',
 	),
 	static function ( $value ) {
