@@ -305,8 +305,11 @@ function wpis_get_estate_features( $post_id = null, $compact = false ) {
 	if ( $compact ) {
 		$defs = array(
 			array( 'wpis_configuration_bedrooms', __( 'Chambres', 'hello-immosync' ), 'bed', 'number' ),
-			array( 'wpis_areas_total', __( 'Surface', 'hello-immosync' ), 'area', 'area' ),
+			array( 'wpis_configuration_bathrooms', wpis_get_bathroom_label(), 'bath', 'bathrooms' ),
+			array( 'wpis_areas_total', __( 'Surface habitable', 'hello-immosync' ), 'area', 'area' ),
 			array( 'wpis_areas_ground', __( 'Terrain', 'hello-immosync' ), 'land', 'area' ),
+			// Affiché seulement s'il y a un garage ou un parking.
+			array( 'wpis_configuration_garages', __( 'Garage / parking', 'hello-immosync' ), 'car', 'parking' ),
 		);
 	}
 
@@ -320,6 +323,8 @@ function wpis_get_estate_features( $post_id = null, $compact = false ) {
 			$raw = __( 'Oui', 'hello-immosync' );
 		} elseif ( 'bathrooms' === $type ) {
 			$raw = wpis_get_bathroom_count( $post_id );
+		} elseif ( 'parking' === $type ) {
+			$raw = wpis_get_parking_label( $post_id );
 		} else {
 			$raw = wpis_get_field( $key, $post_id, '' );
 		}
@@ -328,7 +333,7 @@ function wpis_get_estate_features( $post_id = null, $compact = false ) {
 		}
 		if ( 'area' === $type ) {
 			$value = wpis_format_area( $raw );
-		} elseif ( 'bool' === $type ) {
+		} elseif ( 'bool' === $type || 'parking' === $type ) {
 			$value = $raw;
 		} else {
 			$value = wpis_format_number( $raw );
@@ -792,6 +797,24 @@ function wpis_get_bathroom_label() {
 	return 'separate' === wpis_get_bathrooms_mode()
 		? __( 'Salles de bain', 'hello-immosync' )
 		: __( 'Salles de bain / douche', 'hello-immosync' );
+}
+
+/**
+ * Libellé court garage / parking pour les cartes : « Garage », « 2 garages »,
+ * ou « Parking » (booléen Whise) ; '' s'il n'y a ni l'un ni l'autre.
+ *
+ * @param int|null $post_id ID du bien.
+ * @return string
+ */
+function wpis_get_parking_label( $post_id = null ) {
+	$garages = (int) wpis_get_field( 'wpis_configuration_garages', $post_id, 0 );
+	if ( $garages > 0 ) {
+		return 1 === $garages
+			? __( 'Garage', 'hello-immosync' )
+			/* translators: %s: nombre de garages. */
+			: sprintf( __( '%s garages', 'hello-immosync' ), wpis_format_number( $garages ) );
+	}
+	return wpis_is_true( 'wpis_configuration_parking', $post_id ) ? __( 'Parking', 'hello-immosync' ) : '';
 }
 
 /**
