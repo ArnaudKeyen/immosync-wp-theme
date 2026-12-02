@@ -27,6 +27,7 @@ $wpis_includes = array(
 	'/inc/epc.php',             // PEB/EPC : visuels officiels par région (Wallonie par défaut).
 	'/inc/template-tags.php',   // Helpers de rendu (cartes, badges, formulaire de recherche).
 	'/inc/search.php',          // Recherche/filtres server-side (WP_Query).
+	'/inc/search-alert.php',    // Module alerte de recherche : [wpis-form-search] + wpis_createContact.
 	'/inc/structured-data.php', // Données structurées JSON-LD (SEO).
 	'/inc/acf-content.php',     // Contenu éditable : helpers ACF, page d'options, champs.
 	'/inc/estate-sections.php', // Fiche bien modulable : registre + ordre des sections.

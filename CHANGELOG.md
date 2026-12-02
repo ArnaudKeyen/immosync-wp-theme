@@ -13,6 +13,14 @@ le [versionnage sémantique](https://semver.org/lang/fr/) :
 
 ## [Non publié]
 
+### Ajouté
+
+- **Module `search_alert` (alerte de recherche)** : encart « Sauvegarder ma recherche » dans les
+  résultats, gabarit de page « Critères de recherche » et shortcode `[wpis-form-search]` prérempli
+  depuis les filtres. Envoi JSON vers `admin-ajax.php?action=wpis_createContact` (source
+  `searchForm`), traité par le thème en priorité 5 : anti-spam, transmission au logiciel via le
+  client du plugin, e-mails d'accusé de réception et de notification. Voir le wiki *Modules*.
+
 ## [0.6.0] — 2026-12-01
 
 ### Ajouté

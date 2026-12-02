@@ -55,6 +55,11 @@ $wpis_sorts = array(
 		</div>
 	</div>
 
+	<?php
+	// Module « Alerte de recherche » : proposer de sauvegarder les critères actifs.
+	get_template_part( 'template-parts/search/alert-cta', null, array( 'filters' => $wpis_filters ) );
+	?>
+
 	<?php if ( $wpis_query->have_posts() ) : ?>
 		<div class="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
 			<?php
