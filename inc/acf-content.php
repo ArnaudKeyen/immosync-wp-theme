@@ -77,9 +77,39 @@ function wpis_theme_option( $name, $default = '' ) {
 }
 
 /**
+ * Photos de l'agence (Réglages généraux → Photos de l'agence) : IDs de pièces jointes valides.
+ *
+ * @return int[]
+ */
+function wpis_get_agency_gallery() {
+	$ids = wpis_theme_option( 'option_agency_gallery', array() );
+	$ids = is_array( $ids ) ? $ids : array();
+	$ids = array_values(
+		array_filter(
+			array_map(
+				static function ( $item ) {
+					return is_array( $item ) && isset( $item['ID'] ) ? (int) $item['ID'] : (int) $item;
+				},
+				$ids
+			),
+			static function ( $id ) {
+				return $id > 0 && wp_attachment_is_image( $id );
+			}
+		)
+	);
+
+	/**
+	 * Photos de l'agence affichées par template-parts/global/agency-gallery.php.
+	 *
+	 * @param int[] $ids IDs de pièces jointes.
+	 */
+	return (array) apply_filters( 'wpis_agency_gallery', $ids );
+}
+
+/**
  * Coordonnées de l'agence (Réglages du thème → Réglages généraux), normalisées.
  *
- * @return array{name:string,address:string[],phone:string,email:string,lat:float|null,lng:float|null,hours:array<int,array{days:string,hours:string}>,access:string}
+ * @return array{name:string,address:string[],phone:string,email:string,lat:float|null,lng:float|null,hours:array<int,array{days:string,hours:string}>,access:string,gallery:int[]}
  */
 function wpis_get_agency_info() {
 	$address = preg_split( '/\r\n|\r|\n/', (string) wpis_theme_option( 'option_agency_address', '' ) );
@@ -110,6 +140,7 @@ function wpis_get_agency_info() {
 		'lng'     => is_numeric( $lng ) && (float) $lng ? (float) $lng : null,
 		'hours'   => $hours,
 		'access'  => trim( (string) wpis_theme_option( 'option_agency_access', '' ) ),
+		'gallery' => wpis_get_agency_gallery(),
 	);
 
 	/**
@@ -571,6 +602,17 @@ function wpis_register_field_groups() {
 					'rows'         => 2,
 					'new_lines'    => '',
 					'instructions' => __( 'Ex. : Parking aisé disponible pour notre clientèle.', 'hello-immosync' ),
+				),
+				array(
+					'key'           => 'field_wpis_opt_gallery',
+					'label'         => __( 'Photos de l’agence', 'hello-immosync' ),
+					'name'          => 'option_agency_gallery',
+					'type'          => 'gallery',
+					'return_format' => 'id',
+					'preview_size'  => 'medium',
+					'library'       => 'all',
+					'mime_types'    => 'jpg, jpeg, png, webp',
+					'instructions'  => __( 'Bâtiment, bureaux, équipe… La première photo est mise en avant. Affichées sur les pages Agence et Contact.', 'hello-immosync' ),
 				),
 				array(
 					'key'          => 'field_wpis_opt_socials',
