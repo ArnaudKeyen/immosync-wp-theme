@@ -13,6 +13,11 @@ le [versionnage sémantique](https://semver.org/lang/fr/) :
 
 ## [Non publié]
 
+### Ajouté
+
+- Icônes `wpis_icon()` (Lineicons light, SVG inline) : `home`, `key`, `camera`, `lock`, `user`,
+  `document`, `search-home`, `chart`, `megaphone`, `calculator`, `signature`.
+
 ## [0.6.0] — 2026-12-01
 
 ### Ajouté
