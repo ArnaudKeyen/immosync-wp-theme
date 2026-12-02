@@ -349,3 +349,48 @@ function wpis_register_estate_estimate_cta_field_group() {
 		)
 	);
 }
+
+add_action( 'acf/init', 'wpis_register_estate_display_field_group', 11 );
+/**
+ * Groupe « Affichage des caractéristiques » sur la page « Fiches de biens » :
+ * réglages d'affichage des données Whise (salles d'eau…).
+ *
+ * @return void
+ */
+function wpis_register_estate_display_field_group() {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+
+	acf_add_local_field_group(
+		array(
+			'key'        => 'group_wpis_estate_display',
+			'title'      => __( 'Affichage des caractéristiques', 'hello-immosync' ),
+			'fields'     => array(
+				array(
+					'key'           => 'field_wpis_estate_bathrooms_mode',
+					'label'         => __( 'Salles de bain et salles de douche', 'hello-immosync' ),
+					'name'          => 'estate_bathrooms_mode',
+					'type'          => 'select',
+					'instructions'  => __( 'Whise n’a pas de champ « salle de bain » distinct : la valeur des salles de douche est recopiée dans les salles de bain. Le mode recommandé n’affiche que les salles de douche, sous le libellé « Salles de bain / douche », sans les additionner.', 'hello-immosync' ),
+					'choices'       => array(
+						'showers'  => __( 'Combiner : « Salles de bain / douche » (recommandé)', 'hello-immosync' ),
+						'separate' => __( 'Séparer : salles de bain et salles de douche', 'hello-immosync' ),
+					),
+					'default_value' => 'showers',
+					'return_format' => 'value',
+				),
+			),
+			'location'   => array(
+				array(
+					array(
+						'param'    => 'options_page',
+						'operator' => '==',
+						'value'    => 'wpis-theme-estate',
+					),
+				),
+			),
+			'menu_order' => 3,
+		)
+	);
+}
