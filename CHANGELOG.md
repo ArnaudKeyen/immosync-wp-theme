@@ -13,6 +13,12 @@ le [versionnage sémantique](https://semver.org/lang/fr/) :
 
 ## [Non publié]
 
+### Corrigé
+
+- **Barre de recherche du hero d'accueil en mobile** : ancrée en débord (`translate-y-1/2`), elle
+  recouvrait le texte du hero et le début de la section suivante dès que les champs s'empilent.
+  Sous `lg` elle est désormais dans le flux, sous le texte ; le débord est conservé en desktop.
+
 ## [0.6.0] — 2026-12-01
 
 ### Ajouté
