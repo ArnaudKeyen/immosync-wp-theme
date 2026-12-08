@@ -37,6 +37,8 @@ le [versionnage sémantique](https://semver.org/lang/fr/) :
   `wpis_get_agency_gallery()` (filtre `wpis_agency_gallery`), clé `gallery` dans
   `wpis_get_agency_info()`, partial `template-parts/global/agency-gallery.php` (mosaïque : grande
   photo + vignettes ; arguments `limit`, `class`, `ids`).
+- Icônes `wpis_icon()` (Lineicons light, SVG inline) : `home`, `key`, `camera`, `lock`, `user`,
+  `document`, `search-home`, `chart`, `megaphone`, `calculator`, `signature`.
 
 ## [0.6.0] — 2026-12-01
 
