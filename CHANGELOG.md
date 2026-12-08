@@ -13,6 +13,19 @@ le [versionnage sémantique](https://semver.org/lang/fr/) :
 
 ## [Non publié]
 
+### Ajouté
+
+- Réglage **Salles de bain et salles de douche** (*Fiches de biens → Affichage des
+  caractéristiques*). Whise recopie les salles de douche dans les salles de bain ; par défaut le
+  thème n'affiche plus que les salles de douche, sans addition, sous « Salles de bain / douche ».
+  Helpers `wpis_get_bathrooms_mode()` (filtre `wpis_bathrooms_mode`), `wpis_get_bathroom_count()`,
+  `wpis_get_bathroom_label()`.
+
+### Corrigé
+
+- Parking, cave et terrasse sont des booléens Whise : les infos techniques affichaient « 1 » ou
+  « true » et la grille « Terrasses : 1 ». Ils affichent désormais « Oui », ou rien.
+
 ## [0.6.0] — 2026-12-01
 
 ### Ajouté
