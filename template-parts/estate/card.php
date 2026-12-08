@@ -60,6 +60,16 @@ $wpis_media = wpis_get_estate_media( $wpis_pid );
 			</div>
 		<?php endif; ?>
 
+		<?php
+		// Étiquette PEB officielle (obligatoire dans les annonces), en bas à droite.
+		$wpis_epc_badge = wpis_epc_badge( wpis_get_energy( $wpis_pid )['label'], 'h-auto w-20' );
+		?>
+		<?php if ( '' !== $wpis_epc_badge ) : ?>
+			<span class="wpis-card-epc pointer-events-none absolute bottom-4 right-4 z-10">
+				<?php echo $wpis_epc_badge; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — markup échappé dans wpis_epc_badge(). ?>
+			</span>
+		<?php endif; ?>
+
 		<?php if ( $wpis_sold ) : ?>
 			<div class="absolute inset-0 bg-text-strong/10"></div>
 		<?php endif; ?>
@@ -85,6 +95,9 @@ $wpis_media = wpis_get_estate_media( $wpis_pid );
 					<li class="flex items-center gap-1.5">
 						<span class="text-brand"><?php echo wpis_icon( $wpis_feature['icon'], 'w-4 h-4' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 						<span><?php echo esc_html( $wpis_feature['value'] ); ?></span>
+						<?php if ( ! in_array( $wpis_feature['key'], array( 'wpis_configuration_garages' ), true ) ) : ?>
+							<span class="sr-only"><?php echo esc_html( $wpis_feature['label'] ); ?></span>
+						<?php endif; ?>
 					</li>
 				<?php endforeach; ?>
 			</ul>

@@ -151,6 +151,10 @@ Helpers : `wpis_get_bathrooms_mode()` (filtre `wpis_bathrooms_mode`), `wpis_get_
 `wpis_get_bathroom_label()`. Ils sont utilisés par la grille de caractéristiques, les infos
 techniques et les cartes.
 
+La **carte de bien** (`template-parts/estate/card.php`, `wpis_get_estate_features( $id, true )`)
+affiche chambres, salles d'eau, surface habitable, terrain et garage/parking (seulement si
+présent, `wpis_get_parking_label()`), plus l'étiquette PEB (`wpis_epc_badge()`) sur la photo.
+
 `wpis_configuration_parking`, `_cave` et `_terraces` sont des **booléens** Whise (oui/non), pas
 des nombres : ils s'affichent « Oui » via `wpis_is_true()`, ou pas du tout.
 

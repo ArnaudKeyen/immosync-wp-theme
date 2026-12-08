@@ -20,6 +20,9 @@ le [versionnage sémantique](https://semver.org/lang/fr/) :
   thème n'affiche plus que les salles de douche, sans addition, sous « Salles de bain / douche ».
   Helpers `wpis_get_bathrooms_mode()` (filtre `wpis_bathrooms_mode`), `wpis_get_bathroom_count()`,
   `wpis_get_bathroom_label()`.
+- **Carte de bien** : salles d'eau, garage ou parking (affiché seulement s'il y en a un, via
+  `wpis_get_parking_label()`) en plus des chambres, de la surface habitable et du terrain ; étiquette
+  **PEB** officielle en bas à droite de la photo. Libellés des caractéristiques en `sr-only`.
 
 ### Corrigé
 
