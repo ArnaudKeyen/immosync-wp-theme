@@ -275,6 +275,50 @@
 		@apply text-brand-strong;
 	}
 
+	/* -- Photos de l'agence (template-parts/global/agency-gallery.php) ------ */
+	.wpis-agency-gallery {
+		@apply grid grid-cols-2 gap-3;
+	}
+
+	.wpis-agency-gallery-item {
+		@apply relative m-0 aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-surface-alt;
+	}
+
+	/* Image en absolu : la cellule principale n'a pas de hauteur propre (étirée
+	   sur deux rangées), un height:100% ne s'y résoudrait pas. */
+	.wpis-agency-gallery-item img {
+		@apply absolute inset-0 h-full w-full object-cover;
+	}
+
+	/* Photo principale : pleine largeur en mobile ; en mosaïque dès md (grande à gauche). */
+	.wpis-agency-gallery-item.is-main {
+		@apply col-span-2;
+	}
+
+	.wpis-agency-gallery--1 .wpis-agency-gallery-item.is-main {
+		@apply aspect-[16/9];
+	}
+
+	.wpis-agency-gallery--2 .wpis-agency-gallery-item.is-main {
+		@apply col-span-1;
+	}
+
+	@media (min-width: 768px) {
+		.wpis-agency-gallery--3,
+		.wpis-agency-gallery--5 {
+			@apply grid-cols-4;
+		}
+
+		.wpis-agency-gallery--3 .wpis-agency-gallery-item.is-main,
+		.wpis-agency-gallery--5 .wpis-agency-gallery-item.is-main {
+			@apply col-span-2 row-span-2 aspect-auto;
+		}
+
+		.wpis-agency-gallery--3 .wpis-agency-gallery-item:not(.is-main) {
+			@apply col-span-2;
+		}
+	}
+
 	/* -- Partage d'un bien (template-parts/estate/share.php, module share) -- */
 	.wpis-share {
 		@apply relative flex flex-wrap items-center gap-2;

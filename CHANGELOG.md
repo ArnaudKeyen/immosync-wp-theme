@@ -33,6 +33,10 @@ le [versionnage sémantique](https://semver.org/lang/fr/) :
 - **Barre de recherche du hero d'accueil en mobile** : ancrée en débord (`translate-y-1/2`), elle
   recouvrait le texte du hero et le début de la section suivante dès que les champs s'empilent.
   Sous `lg` elle est désormais dans le flux, sous le texte ; le débord est conservé en desktop.
+- **Photos de l'agence** dans *Réglages généraux* (`option_agency_gallery`, galerie ACF) :
+  `wpis_get_agency_gallery()` (filtre `wpis_agency_gallery`), clé `gallery` dans
+  `wpis_get_agency_info()`, partial `template-parts/global/agency-gallery.php` (mosaïque : grande
+  photo + vignettes ; arguments `limit`, `class`, `ids`).
 
 ## [0.6.0] — 2026-12-01
 
