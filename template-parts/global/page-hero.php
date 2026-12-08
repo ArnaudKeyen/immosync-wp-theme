@@ -77,7 +77,7 @@ $wpis_light = ( ! $wpis_is_home && ! $wpis_bg );
 
 <?php else : ?>
 
-	<section class="relative flex <?php echo $wpis_is_home ? 'min-h-[70vh]' : 'min-h-[52vh] overflow-hidden'; ?> items-center bg-text-strong">
+	<section class="relative flex <?php echo $wpis_is_home ? 'min-h-[70vh] flex-col justify-center lg:flex-row lg:items-center' : 'min-h-[52vh] items-center overflow-hidden'; ?> bg-text-strong">
 		<?php if ( $wpis_bg ) : ?>
 			<img src="<?php echo esc_url( $wpis_bg ); ?>" alt="" class="absolute inset-0 h-full w-full object-cover" fetchpriority="high">
 			<div class="absolute inset-0 bg-gradient-to-b from-text-strong/55 via-text-strong/30 to-text-strong/65"></div>
@@ -85,7 +85,7 @@ $wpis_light = ( ! $wpis_is_home && ! $wpis_bg );
 			<div class="absolute inset-0 bg-gradient-to-br from-text-strong via-text to-brand-strong"></div>
 		<?php endif; ?>
 
-		<div class="relative w-full <?php echo $wpis_is_home ? 'pb-44 pt-24' : 'py-24'; ?>">
+		<div class="relative w-full <?php echo $wpis_is_home ? 'pb-10 pt-24 lg:pb-44' : 'py-24'; ?>">
 			<div class="wpis-container-wide">
 				<?php if ( $wpis_eyebrow ) : ?>
 					<p class="wpis-eyebrow text-surface/80"><?php echo esc_html( $wpis_eyebrow ); ?></p>
@@ -100,8 +100,9 @@ $wpis_light = ( ! $wpis_is_home && ! $wpis_bg );
 		</div>
 
 		<?php if ( $wpis_is_home && function_exists( 'wpis_search_form' ) ) : ?>
-			<!-- Barre de recherche ancrée en bas du hero -->
-			<div class="absolute inset-x-0 bottom-0 translate-y-1/2">
+			<!-- Barre de recherche : dans le flux sous le texte en mobile/tablette (champs empilés,
+			     trop hauts pour déborder), ancrée à cheval sur le bas du hero dès lg (une ligne). -->
+			<div class="relative w-full pb-12 lg:absolute lg:inset-x-0 lg:bottom-0 lg:translate-y-1/2 lg:pb-0">
 				<div class="wpis-container-wide">
 					<?php wpis_search_form( array( 'variant' => 'hero' ) ); ?>
 				</div>
@@ -110,7 +111,7 @@ $wpis_light = ( ! $wpis_is_home && ! $wpis_bg );
 	</section>
 
 	<?php if ( $wpis_is_home ) : ?>
-		<div class="h-20 md:h-16"></div><!-- Espace pour la barre de recherche en débord -->
+		<div class="hidden lg:block lg:h-16"></div><!-- Espace pour la barre de recherche en débord (desktop) -->
 	<?php endif; ?>
 
 <?php endif; ?>

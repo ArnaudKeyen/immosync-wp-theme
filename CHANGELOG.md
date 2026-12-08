@@ -28,6 +28,11 @@ le [versionnage sémantique](https://semver.org/lang/fr/) :
 
 - Parking, cave et terrasse sont des booléens Whise : les infos techniques affichaient « 1 » ou
   « true » et la grille « Terrasses : 1 ». Ils affichent désormais « Oui », ou rien.
+### Corrigé
+
+- **Barre de recherche du hero d'accueil en mobile** : ancrée en débord (`translate-y-1/2`), elle
+  recouvrait le texte du hero et le début de la section suivante dès que les champs s'empilent.
+  Sous `lg` elle est désormais dans le flux, sous le texte ; le débord est conservé en desktop.
 
 ## [0.6.0] — 2026-12-01
 
