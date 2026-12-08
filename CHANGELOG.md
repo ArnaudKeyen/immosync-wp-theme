@@ -13,6 +13,8 @@ le [versionnage sémantique](https://semver.org/lang/fr/) :
 
 ## [Non publié]
 
+## [0.7.0] — 2026-12-08
+
 ### Ajouté
 
 - Réglage **Salles de bain et salles de douche** (*Fiches de biens → Affichage des
@@ -23,22 +25,20 @@ le [versionnage sémantique](https://semver.org/lang/fr/) :
 - **Carte de bien** : salles d'eau, garage ou parking (affiché seulement s'il y en a un, via
   `wpis_get_parking_label()`) en plus des chambres, de la surface habitable et du terrain ; étiquette
   **PEB** officielle en bas à droite de la photo. Libellés des caractéristiques en `sr-only`.
-
-### Corrigé
-
-- Parking, cave et terrasse sont des booléens Whise : les infos techniques affichaient « 1 » ou
-  « true » et la grille « Terrasses : 1 ». Ils affichent désormais « Oui », ou rien.
-### Corrigé
-
-- **Barre de recherche du hero d'accueil en mobile** : ancrée en débord (`translate-y-1/2`), elle
-  recouvrait le texte du hero et le début de la section suivante dès que les champs s'empilent.
-  Sous `lg` elle est désormais dans le flux, sous le texte ; le débord est conservé en desktop.
 - **Photos de l'agence** dans *Réglages généraux* (`option_agency_gallery`, galerie ACF) :
   `wpis_get_agency_gallery()` (filtre `wpis_agency_gallery`), clé `gallery` dans
   `wpis_get_agency_info()`, partial `template-parts/global/agency-gallery.php` (mosaïque : grande
   photo + vignettes ; arguments `limit`, `class`, `ids`).
 - Icônes `wpis_icon()` (Lineicons light, SVG inline) : `home`, `key`, `camera`, `lock`, `user`,
   `document`, `search-home`, `chart`, `megaphone`, `calculator`, `signature`.
+
+### Corrigé
+
+- Parking, cave et terrasse sont des booléens Whise : les infos techniques affichaient « 1 » ou
+  « true » et la grille « Terrasses : 1 ». Ils affichent désormais « Oui », ou rien.
+- **Barre de recherche du hero d'accueil en mobile** : ancrée en débord (`translate-y-1/2`), elle
+  recouvrait le texte du hero et le début de la section suivante dès que les champs s'empilent.
+  Sous `lg` elle est désormais dans le flux, sous le texte ; le débord est conservé en desktop.
 
 ## [0.6.0] — 2026-12-01
 
@@ -294,7 +294,8 @@ système de contenu ACF et données structurées.
   `wpis-gallery`).
 - Point d'extension polices via le filtre `wpis_fonts_url`.
 
-[Non publié]: https://github.com/ArnaudKeyen/immosync-wp-theme/compare/v0.6.0...HEAD
+[Non publié]: https://github.com/ArnaudKeyen/immosync-wp-theme/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/ArnaudKeyen/immosync-wp-theme/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/ArnaudKeyen/immosync-wp-theme/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/ArnaudKeyen/immosync-wp-theme/compare/v0.4.0...v0.5.0
 [0.2.0]: https://github.com/ArnaudKeyen/immosync-wp-theme/compare/v0.1.0...v0.2.0
